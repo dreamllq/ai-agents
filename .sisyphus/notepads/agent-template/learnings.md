@@ -180,3 +180,181 @@
 - **.gitignore**: Already configured to ignore .env files
 - **Export**: Added to packages/core/src/index.ts
 - **Pre-existing Issue**: turbo.json uses deprecated `pipeline` field (needs `tasks` for Turborepo 2.0+)
+
+### 2026-03-06T15:00:00Z - Agent Configuration Loader Complete
+
+- **Status**: ✅ Complete
+- **Files Created**:
+  - `packages/core/src/config/agent-config.ts` - Agent-specific configuration with profile support
+  - `packages/core/__tests__/agent-config.test.ts` - Comprehensive test suite (16 tests)
+- **Features**:
+  - `loadAgentConfig()` - Extends base config with agent-specific settings
+  - Config profiles: development (50k tokens) vs production (100k tokens)
+  - Environment variable overrides: AGENT_MODEL, AGENT_SYSTEM_PROMPT, AGENT_TOOLS, AGENT_MEMORY_*
+  - Validation: Port (1-65535), memory maxTokens (1000-1000000), profile names
+  - Helper functions: `getWorkspacePath()` (validates existence), `getCommandWhitelist()`
+- **Default Values**:
+  - Model: claude-sonnet-4-5-20250929
+  - Memory: enabled, 100k tokens (production), 50k tokens (development)
+  - Tools: empty array
+  - System prompt: profile-specific
+- **Testing**: All 16 tests pass covering defaults, validation, profiles, environment overrides, helpers
+- **Export**: Available via `packages/core/src/index.ts`
+
+### 2026-03-06T15:30:00Z - Error Handling Framework Complete
+
+- **Status**: ✅ Complete
+- **Files Created**:
+  - `packages/core/src/errors/index.ts` - Enhanced error classes with MCP serialization
+  - `packages/core/__tests__/errors.test.ts` - Comprehensive test suite (32 tests, 104 assertions)
+- **Error Types**:
+  - `AgentError` - Base class with code field, toMCP(), toJSON()
+  - `SecurityError` - Sanitizes messages in MCP responses (prevents info leakage)
+  - `ValidationError` - Includes validation details in responses
+  - `MCPError` - Includes request ID for tracing
+- **Error Codes**: 18 standardized codes organized into categories (General, Security, Validation, MCP)
+- **Key Features**:
+  - All errors extend AgentError base class
+  - toMCP() for safe client serialization (sanitized)
+  - toJSON() for structured logging (full details)
+  - V8 stack trace capture for debugging
+- **Security**: SecurityError hides sensitive details from MCP clients
+- **Verification**: All tests pass, TypeScript compiles cleanly, exports work correctly
+- **Structure**: Errors placed in src/errors/ to comply with TypeScript rootDir configuration
+
+### 2026-03-06T06:30:00Z - Logging Infrastructure Complete
+
+- **Status**: ✅ Complete
+- **Files Created**:
+  - `packages/core/src/utils/logger.ts` - Logger class with structured JSON output
+  - `packages/core/__tests__/logger.test.ts` - Comprehensive test suite (30 tests)
+  - `packages/core/src/utils/index.ts` - Barrel export
+- **Logger Features**:
+  - Four log levels: debug, info, warn, error
+  - JSON output to stderr (console.error)
+  - Request ID tracking (auto-generated or custom)
+  - Sensitive data redaction (API keys, passwords, tokens, secrets, credentials)
+  - Log level filtering based on configuration
+  - Child logger support for context propagation
+- **Test Coverage**:
+  - Log level output verification
+  - Log level filtering
+  - Request ID tracking and generation
+  - Sensitive data redaction (8 patterns tested)
+  - JSON format validation
+  - ISO 8601 timestamp validation
+  - Factory function (createLogger)
+  - Child logger inheritance
+  - Dynamic log level changes
+- **Integration**:
+  - Exported from packages/core/src/index.ts
+  - Uses LOG_LEVEL from environment (via config)
+  - No external dependencies (uses console.error)
+- **Security**: Automatically redacts fields matching patterns:
+  - api_key, apiKey, API_KEY
+  - password
+  - token
+  - secret
+  - credential
+  - auth_key, private_key
+- **Structure**: utils directory placed inside src/ to comply with tsconfig rootDir
+
+### 2026-03-06T06:27:00Z - LangChain + DeepAgents Integration Base Complete
+
+- **Status**: ✅ Complete
+- **Package**: @ai-agents/core
+- **Dependencies Added**:
+  - langchain@1.2.29
+  - deepagents@1.8.1
+  - @langchain/anthropic@1.3.22
+  - @langchain/openai@1.2.12
+  - @langchain/langgraph@1.2.0
+  - zod@4.3.6
+- **Files Created**:
+  - packages/core/src/agents/base-agent.ts - Agent factory using createDeepAgent
+  - packages/core/__tests__/base-agent.test.ts - Comprehensive test suite (22 tests)
+- **Factory Function**: `createCodegenAgent(config: CodegenAgentConfig)`
+  - Supports both Anthropic and OpenAI providers
+  - Configurable: model, API key, system prompt, tools, subagents, temperature, maxTokens
+  - Returns typed CodegenAgent with invoke() and stream() methods
+  - Error handling: Validates required config, fails fast with clear messages
+- **Default System Prompt**: Configured for codegen agent with file operations, command execution, code analysis, and memory capabilities
+- **DeepAgents Integration**:
+  - Planning capability: Built-in via createDeepAgent
+  - Memory capability: Built-in via createDeepAgent
+  - Structured response support
+  - Subagent orchestration support
+- **Testing**:
+  - 22 tests covering: configuration validation, provider setup, API key handling, custom configuration, agent capabilities, DeepAgents integration, error handling, type safety
+  - All tests pass with bun test v1.3.10
+  - Tests mock environment variables and don't require real API keys
+- **Export**: Added to packages/core/src/index.ts for public API
+- **Build**: TypeScript compilation successful
+- **Next**: Ready for capability implementations (file ops, commands, code analysis, memory)
+
+### 2026-03-06T06:34:00Z - LLM Provider Abstraction Complete
+
+- **Status**: ✅ Complete
+- **Files Created**:
+  - `packages/core/src/providers/factory.ts` - Provider factory with createProvider()
+  - `packages/core/src/providers/index.ts` - Barrel export
+  - `packages/core/src/errors.ts` - Extracted error classes (resolves circular dependency)
+  - `packages/core/__tests__/providers.test.ts` - Comprehensive test suite (20 tests)
+- **Dependencies Added**:
+  - @langchain/anthropic ^1.3.22
+  - @langchain/openai ^1.2.12
+  - @langchain/core ^1.1.31
+- **Provider Factory Features**:
+  - Supports 'anthropic' and 'openai' providers
+  - ProviderConfig interface with: provider, apiKey, model, temperature, maxTokens, maxRetries
+  - Default models: claude-sonnet-4-5-20250929 (anthropic), gpt-4.1 (openai)
+  - Default temperature: 0 (deterministic)
+  - Default maxRetries: 2
+  - Validation: Fails with clear error if API key missing or provider unsupported
+- **Architecture Decision**:
+  - Extracted error classes to separate errors.ts to avoid circular dependency
+  - Factory imports ValidationError from errors.ts (not from index.ts)
+  - Both providers and errors exported from main index.ts
+- **Test Coverage**:
+  - Anthropic provider creation with defaults and custom options
+  - OpenAI provider creation with defaults and custom options
+  - Error handling: missing API key, empty API key, unsupported provider
+  - Full configuration tests for both providers
+- **Verification**: All 20 tests pass, TypeScript compiles cleanly
+
+### 2026-03-06T14:35:00Z - MCP Server Skeleton Complete
+
+- **Status**: ✅ Complete
+- **Package**: @ai-agents/mcp-server created at apps/mcp-server/
+- **Framework**: Express.js for HTTP server
+- **Endpoints**:
+  - GET /health - Health check (returns {"status":"ok"})
+  - POST /mcp/list_tools - Lists available tools (returns empty array initially)
+  - POST /mcp/call_tool - Executes tool calls (returns error for unregistered tools)
+- **Features**:
+  - Request validation middleware
+  - JSON body parsing with error handling
+  - Graceful shutdown handlers (SIGTERM, SIGINT)
+  - Environment-based configuration (MCP_PORT, MCP_HOST from @ai-agents/core)
+  - Type-safe with TypeScript
+- **Testing**: 
+  - 7 tests passing with bun test
+  - Tests cover: server startup, health check, list_tools, call_tool, validation, error handling
+  - Integration tests spawn actual server process
+- **Key Learnings**:
+  - ES modules require explicit .js extensions in import/export statements
+  - Body-parser errors have type='entity.parse.failed' for JSON syntax errors
+  - Express error handling middleware needs 4 parameters (err, req, res, next)
+  - TypeScript type annotations needed for exported variables when types come from dependencies
+- **Build**: Successfully compiles to dist/ directory
+- **Verification**: Manual testing confirms all endpoints work correctly
+
+### ES Module Import Requirements
+
+- **Issue**: Node.js ES modules require explicit file extensions in import/export paths
+- **Solution**: All relative imports/exports must include .js extension
+- **Example**: `export * from './config'` → `export * from './config/index.js'`
+- **Affected Files**: 
+  - packages/core/src/index.ts
+  - packages/core/src/config/index.ts
+- **Note**: TypeScript preserves these paths in compiled output
