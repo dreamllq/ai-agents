@@ -1,9 +1,11 @@
 import express, { Request, Response, NextFunction, Application } from 'express';
 import { Server } from 'http';
 import { loadConfig, MCPRequest, MCPResponse, MCPError, Tool } from '@ai-agents/core';
+import { getAllTools } from './tools/index.js';
 
 const app: Application = express();
 const config = loadConfig();
+const tools = getAllTools();
 
 app.use(express.json());
 
@@ -25,9 +27,6 @@ app.get('/health', (req: Request, res: Response) => {
 });
 
 app.post('/mcp/list_tools', validateMCPRequest, (req: Request, res: Response) => {
-  // Return empty array initially - tools will be registered later
-  const tools: Tool[] = [];
-  
   const response: MCPResponse = {
     result: {
       tools

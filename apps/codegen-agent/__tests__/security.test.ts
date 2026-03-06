@@ -385,6 +385,42 @@ describe('Security Validators', () => {
         const command = 'git commit -m "test message"';
         expect(() => validateCommand(command, whitelist)).not.toThrow();
       });
+
+      test('should block newline injection', () => {
+        const maliciousCommand = 'git status\nrm -rf /';
+        expect(() => validateCommand(maliciousCommand, whitelist)).toThrow(SecurityError);
+        
+        try {
+          validateCommand(maliciousCommand, whitelist);
+        } catch (error) {
+          expect(error).toBeInstanceOf(SecurityError);
+          expect((error as SecurityError).code).toBe(ErrorCodes.COMMAND_INJECTION);
+        }
+      });
+
+      test('should block carriage return injection', () => {
+        const maliciousCommand = 'git status\rrm -rf /';
+        expect(() => validateCommand(maliciousCommand, whitelist)).toThrow(SecurityError);
+        
+        try {
+          validateCommand(maliciousCommand, whitelist);
+        } catch (error) {
+          expect(error).toBeInstanceOf(SecurityError);
+          expect((error as SecurityError).code).toBe(ErrorCodes.COMMAND_INJECTION);
+        }
+      });
+
+      test('should handle invalid path encoding', () => {
+        const invalidPath = '%ZZinvalid';
+        expect(() => validatePath(invalidPath, testWorkspace)).toThrow(SecurityError);
+      });
+
+      test('should handle null/undefined inputs gracefully', () => {
+        expect(() => validatePath(null as any, testWorkspace)).toThrow();
+        expect(() => validatePath('file.txt', null as any)).toThrow();
+        expect(() => validateCommand(null as any, whitelist)).toThrow();
+        expect(() => validateCommand('git', null as any)).toThrow();
+      });
     });
   });
 });

@@ -485,3 +485,130 @@
   - Line-by-line processing for memory efficiency
   - No external dependencies for core functionality
 - **Column Numbering**: Uses 1-indexed columns (standard for editors/IDEs)
+
+### 2026-03-06T16:00:00Z - Conversation Memory Capability Complete
+
+- **Status**: ✅ Complete
+- **Files Created**:
+  - `apps/codegen-agent/src/capabilities/memory.ts` - ConversationMemory class with file-based persistence
+  - `apps/codegen-agent/__tests__/memory.test.ts` - Comprehensive test suite (21 tests)
+- **Features**:
+  - `saveMemory(sessionId, key, value)` - Store data with session isolation
+  - `loadMemory(sessionId, key)` - Retrieve data, returns null if not found
+  - `clearMemory(sessionId?)` - Clear specific session or all memory
+  - Memory file path: `.agent/memory.json` in workspace
+  - Automatic directory creation (`.agent/` directory)
+  - JSON serialization for complex objects
+  - Graceful error handling for corrupted files, permission errors
+- **Session Isolation**:
+  - Each session has isolated key-value storage
+  - No data leakage between sessions
+  - Multiple keys per session supported
+  - Clear operation affects only specified session
+- **Persistence**:
+  - Data persists across memory instances
+  - Complex nested objects preserved correctly
+  - File created on first save operation
+- **Error Handling**:
+  - Corrupted JSON files handled gracefully (returns null)
+  - Permission errors caught and handled
+  - Missing files/keys return null (no exceptions)
+- **Testing**: 
+  - 21 tests covering: save/load/clear operations, session isolation, persistence, error handling
+  - All tests pass with bun test v1.3.10
+  - Tests include: complex objects, multiple sessions, corrupted files, permission errors
+- **Export**: Added to apps/codegen-agent/src/capabilities/index.ts
+- **Verification**: No TypeScript errors, clean compilation
+
+### Memory Storage Architecture
+
+- **File Location**: `.agent/memory.json` (workspace-relative)
+- **Data Structure**: `{ [sessionId: string]: { [key: string]: unknown } }`
+- **JSON Formatting**: Pretty-printed with 2-space indentation for debugging
+- **File Creation**: Automatic on first save operation
+- **Directory Creation**: `.agent/` directory created with `recursive: true`
+
+### Memory Implementation Patterns
+
+- **Load Pattern**: Try-catch with JSON.parse, return empty object on error
+- **Save Pattern**: Load → Modify → Save (read-modify-write cycle)
+- **Clear Pattern**: Load → Delete key/session → Save
+- **Null Handling**: All operations return null for missing data (never throw)
+- **Type Safety**: Uses `unknown` type for stored values, consumer responsible for type assertion
+
+### 2026-03-06T15:55:00Z - Security Validators Complete
+
+- **Status**: ✅ Complete
+- **Files Created**:
+  - `packages/core/src/security/validators.ts` - Centralized security validators
+  - `packages/core/src/security/index.ts` - Barrel export
+  - `apps/codegen-agent/__tests__/security.test.ts` - Comprehensive test suite (38 tests)
+- **Features**:
+  - **Path Validation**:
+    - Decodes URL-encoded characters to prevent encoding bypass
+    - Blocks path traversal (`../`, absolute paths)
+    - Validates symlinks don't point outside workspace
+    - Checks each path component individually for symlink detection
+    - Handles non-existent files gracefully
+  - **Command Validation**:
+    - Case-insensitive whitelist matching
+    - Blocks command injection patterns: `;`, `|`, `` ` ``, `$(`, `&&`, `||`, `\n`, `\r`
+    - Validates command and whitelist inputs
+    - Handles empty/whitespace commands
+    - Preserves command arguments without modification
+- **Error Codes Added**:
+  - `COMMAND_INJECTION` - For command injection attempts
+- **Test Coverage**: 38 tests covering:
+  - Path traversal attacks (6 tests)
+  - Symlink attacks (2 tests)
+  - Valid paths (5 tests)
+  - Command injection attacks (7 tests)
+  - Whitelist enforcement (5 tests)
+  - Valid commands (4 tests)
+  - Edge cases (9 tests including newline injection, invalid inputs)
+- **Security Patterns**:
+  - All validation functions throw SecurityError with appropriate error codes
+  - Fail-fast on invalid inputs (null, undefined, empty)
+  - Clear error messages for debugging (sanitized in MCP responses)
+  - URL decoding before path resolution
+  - Component-by-component symlink validation
+- **Architecture Decision**:
+  - Validators are pure functions (no side effects)
+  - Exported from @ai-agents/core for reuse across capabilities
+  - Case-insensitive command matching for flexibility (allows 'GIT' in whitelist to match 'git')
+  - Security comments added to explain attack vectors (necessary for security code audit)
+
+### 2026-03-06T17:00:00Z - MCP Tool Definitions Complete
+
+- **Status**: ✅ Complete
+- **Files Created**:
+  - `apps/mcp-server/src/tools/file-tools.ts` - File operation tools (4 tools)
+  - `apps/mcp-server/src/tools/command-tools.ts` - Command execution tool (1 tool)
+  - `apps/mcp-server/src/tools/analysis-tools.ts` - Code analysis tools (3 tools)
+  - `apps/mcp-server/src/tools/memory-tools.ts` - Memory tools (3 tools)
+  - `apps/mcp-server/src/tools/index.ts` - Combined tool exports
+- **Total Tools**: 11 (exceeds 10+ requirement)
+- **Tool Categories**:
+  - File Operations: read_file, create_file, edit_file, delete_file
+  - Command Execution: execute_command
+  - Code Analysis: search_code, find_definition, list_symbols
+  - Memory: save_memory, load_memory, clear_memory
+- **Tool Structure**:
+  - name: string (unique identifier)
+  - description: string (LLM-readable description)
+  - parameters: Zod schema (type-safe validation)
+- **Dependencies Added**:
+  - zod@^4.3.6 (to mcp-server package)
+- **Integration**:
+  - Updated apps/mcp-server/src/index.ts to import and register all tools
+  - Tools returned via list_tools endpoint in MCP format
+- **Verification**: curl http://localhost:3000/mcp/list_tools returns all 11 tools
+- **Architecture Decision**:
+  - Separated tool definitions from capability implementations
+  - Each capability group has its own file for maintainability
+  - Tools are stateless - just definitions, no execution logic
+  - Used factory functions (getFileTools, etc.) for easy composition
+- **ES Module Requirements**: All relative imports must include .js extension
+
+- **Verification**: All 38 tests pass, TypeScript compiles cleanly
+- **Next**: Security layer ready for integration with file operations and command execution capabilities
