@@ -539,7 +539,7 @@ Max Concurrent: 6 (Wave 3)
 
 ---
 
-- [ ] 7. **LangChain + DeepAgents Integration Base**
+- [x] 7. **LangChain + DeepAgents Integration Base**
 
   **What to do**:
   - Install dependencies: `langchain`, `deepagents`, `@langchain/anthropic`, `@langchain/openai`, `@langchain/langgraph`
@@ -597,7 +597,7 @@ Max Concurrent: 6 (Wave 3)
   - Message: `feat: add langchain and deepagents integration`
   - Files: packages/core/agents/, package.json (dependencies)
 
-- [ ] 8. **LLM Provider Abstraction** (multi-provider support)
+- [x] 7. **LLM Provider Abstraction** (multi-provider support)
 
   **What to do**:
   - Create provider abstraction layer in `packages/core/providers/`
@@ -649,7 +649,7 @@ Max Concurrent: 6 (Wave 3)
 
   **Commit**: YES (Wave 2 group)
 
-- [ ] 9. **MCP Server Skeleton** (list_tools, call_tool)
+- [x] 7. **MCP Server Skeleton** (list_tools, call_tool)
 
   **What to do**:
   - Create MCP server structure in `apps/mcp-server/`

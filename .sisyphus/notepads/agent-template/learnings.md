@@ -358,3 +358,130 @@
   - packages/core/src/index.ts
   - packages/core/src/config/index.ts
 - **Note**: TypeScript preserves these paths in compiled output
+
+### 2026-03-06T15:45:00Z - Command Execution Capability Complete
+
+- **Status**: ✅ Complete
+- **Files Created**:
+  - `apps/codegen-agent/src/capabilities/command-execution.ts` - Command execution capability
+  - `apps/codegen-agent/__tests__/command-execution.test.ts` - Comprehensive test suite (29 tests)
+- **Dependencies Added**:
+  - @langchain/core ^1.1.31 (for tool function)
+- **Capability Features**:
+  - Whitelist-based command execution (default: git, npm, node, bun, tsc)
+  - Configurable whitelist and timeout (default: 30s)
+  - Command injection prevention (blocks semicolons, pipes, &&, ||, backticks, $(), newlines)
+  - Timeout enforcement with proper cleanup
+  - Returns { exitCode, stdout, stderr }
+  - LangChain tool integration via getTool()
+- **Security Features**:
+  - Whitelist validation: Only allowed commands can execute
+  - Injection prevention: Multiple patterns detected and blocked
+  - Proper error handling: SecurityError for whitelist violations, ValidationError for injection attempts
+  - Resource cleanup: Timeout cleanup prevents memory leaks
+- **Test Coverage** (29 tests):
+  - Whitelisted command execution (git, npm, node)
+  - Non-whitelisted command rejection
+  - Command failure handling (exit code, stderr)
+  - Timeout enforcement
+  - Whitelist configuration
+  - Command injection prevention (7 patterns tested)
+  - Tool integration
+  - Edge cases (empty command, whitespace, extra spaces)
+- **Architecture Decisions**:
+  - Extracted validation to helper functions for maintainability
+  - Used NodeJS.Timeout type for setTimeout return value
+  - Improved error messages with specific injection pattern details
+  - Proper cleanup in timeout handling to prevent resource leaks
+- **Key Learnings**:
+  - LangChain tool function is in @langchain/core/tools, not langchain/tools
+  - spawn timeout option doesn't work as expected - need manual timeout with setTimeout
+  - bun test default timeout is 5000ms - need shorter timeouts for timeout tests
+  - ErrorCodes must be exported from errors/index.ts, not errors.ts
+- **Verification**: All 29 tests pass, TypeScript compiles cleanly, build succeeds
+- **Export**: Available via CommandExecution class in capabilities directory
+
+### 2026-03-06T16:00:00Z - File Operations Capability Complete
+
+- **Status**: ✅ Complete
+- **Package**: @ai-agents/codegen-agent created at apps/codegen-agent/
+- **Files Created**:
+  - `apps/codegen-agent/package.json` - Package configuration
+  - `apps/codegen-agent/tsconfig.json` - TypeScript configuration
+  - `apps/codegen-agent/src/capabilities/file-operations.ts` - File operations implementation
+  - `apps/codegen-agent/__tests__/file-operations.test.ts` - Comprehensive test suite (20 tests)
+  - `apps/codegen-agent/src/capabilities/index.ts` - Barrel export
+  - `apps/codegen-agent/src/index.ts` - Main export
+- **Functionality**:
+  - `readFile(filePath)` - Read file contents with workspace validation
+  - `createFile(filePath, content)` - Create new files (creates directories as needed)
+  - `editFile(filePath, oldString, newString)` - Replace all occurrences of string in file
+  - `deleteFile(filePath)` - Delete files from workspace
+- **Security Features**:
+  - Path traversal prevention (blocks `../` patterns)
+  - Absolute path rejection
+  - Workspace boundary validation (uses `path.resolve` and `path.relative`)
+  - Symlink validation (blocks symlinks pointing outside workspace)
+  - SecurityError with specific codes: `SEC_PATH_TRAVERSAL`, `SEC_WORKSPACE_VIOLATION`, `SEC_SYMLINK_VIOLATION`
+- **Error Handling**:
+  - `handleFileError()` helper method for consistent error handling
+  - Graceful handling of: ENOENT (file not found), EACCES (permission denied)
+  - Clear error messages for all failure cases
+- **Testing**:
+  - 20 tests covering: read, create, edit, delete operations
+  - Security tests: path traversal, absolute paths, symlinks
+  - Error handling tests: file not found, permission denied
+  - All tests pass with bun test v1.3.10
+- **TDD Approach**: RED (failing tests) → GREEN (minimal implementation) → REFACTOR (error handling helper)
+- **Dependencies**: @ai-agents/core (workspace), langchain, zod
+- **Build**: TypeScript compilation successful, no errors
+- **Next**: Ready for command execution capability implementation
+
+### 2026-03-06T16:30:00Z - Code Analysis Capability Complete
+
+- **Status**: ✅ Complete
+- **Files Created**:
+  - `apps/codegen-agent/src/capabilities/code-analysis.ts` - CodeAnalysis class with search, definition finding, symbol listing
+  - `apps/codegen-agent/__tests__/code-analysis.test.ts` - Comprehensive test suite (38 tests)
+- **Features**:
+  - `searchCode(pattern, options)` - Search for code patterns using regex
+    - Recursive file search in workspace
+    - Skip node_modules, .git, dist, build directories
+    - Skip binary files (images, archives, etc.)
+    - File pattern filtering (e.g., "*.ts")
+    - Result limiting for performance
+    - Case-insensitive search option
+  - `findDefinition(name)` - Find function/class/interface/type definitions
+    - Pattern matching for various declaration types
+    - Returns file, line, column, type information
+  - `listSymbols(filePath)` - List all symbols in a file
+    - Detects interfaces, classes, functions, methods, constants
+    - Handles TypeScript and JavaScript files
+    - Returns symbol name, type, and line number
+  - LangChain tool wrappers for all methods
+- **Security**:
+  - Workspace boundary validation (prevents path traversal)
+  - Path traversal detection (blocks `..` and absolute paths)
+  - Symlink validation
+- **Performance**:
+  - Line-by-line searching (not full-file regex) for memory efficiency
+  - Configurable result limits
+  - Directory skipping for common non-source directories
+- **Edge Cases Handled**:
+  - Binary files (skipped)
+  - Large files (line-by-line processing)
+  - Regex patterns with special characters
+  - Type annotations in const declarations
+  - Method detection inside classes
+  - Unicode characters in code
+- **Testing**: All 38 tests pass
+  - 12 search_code tests
+  - 9 find_definition tests
+  - 7 list_symbols tests
+  - 3 tool integration tests
+  - 7 edge case tests
+- **Architecture Decision**: 
+  - Use Node.js fs module instead of external tools (grep, ripgrep)
+  - Line-by-line processing for memory efficiency
+  - No external dependencies for core functionality
+- **Column Numbering**: Uses 1-indexed columns (standard for editors/IDEs)
