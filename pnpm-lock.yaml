@@ -63,6 +63,9 @@ importers:
 
   apps/mcp-server:
     dependencies:
+      '@ai-agents/codegen-agent':
+        specifier: workspace:*
+        version: link:../codegen-agent
       '@ai-agents/core':
         specifier: workspace:*
         version: link:../../packages/core

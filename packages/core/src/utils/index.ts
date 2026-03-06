@@ -1,1 +1,1 @@
-export { Logger, ChildLogger, createLogger } from './logger';
+export { Logger, ChildLogger, createLogger } from './logger.js';

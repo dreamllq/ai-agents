@@ -1,10 +1,11 @@
 import express, { Request, Response, NextFunction, Application } from 'express';
 import { Server } from 'http';
-import { loadConfig, MCPRequest, MCPResponse, MCPError, Tool } from '@ai-agents/core';
+import { loadConfig, MCPRequest, MCPResponse, MCPError } from '@ai-agents/core';
 import { getAllTools } from './tools/index.js';
+import { handleCallTool } from './handlers/call-tool.js';
 
 const app: Application = express();
-const config = loadConfig();
+const config = loadConfig({ requireApiKey: false });
 const tools = getAllTools();
 
 app.use(express.json());
@@ -36,34 +37,15 @@ app.post('/mcp/list_tools', validateMCPRequest, (req: Request, res: Response) =>
   res.json(response);
 });
 
-app.post('/mcp/call_tool', validateMCPRequest, (req: Request, res: Response) => {
+app.post('/mcp/call_tool', validateMCPRequest, async (req: Request, res: Response) => {
   const mcpRequest = req.body as MCPRequest;
+  const response = await handleCallTool(mcpRequest);
   
-  if (!mcpRequest.tool || typeof mcpRequest.tool !== 'string') {
-    const error: MCPError = {
-      code: 'INVALID_TOOL',
-      message: 'Tool name is required and must be a string'
-    };
-    res.status(400).json({ error } as MCPResponse);
-    return;
+  if (response.error) {
+    res.status(400).json(response);
+  } else {
+    res.json(response);
   }
-  
-  if (!mcpRequest.params || typeof mcpRequest.params !== 'object') {
-    const error: MCPError = {
-      code: 'INVALID_PARAMS',
-      message: 'Params are required and must be an object'
-    };
-    res.status(400).json({ error } as MCPResponse);
-    return;
-  }
-  
-  // Return error for unregistered tool (skeleton implementation)
-  const error: MCPError = {
-    code: 'TOOL_NOT_FOUND',
-    message: `Tool '${mcpRequest.tool}' is not registered`
-  };
-  
-  res.status(404).json({ error } as MCPResponse);
 });
 
 // Error handling middleware

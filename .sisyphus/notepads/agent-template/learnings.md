@@ -612,3 +612,47 @@
 
 - **Verification**: All 38 tests pass, TypeScript compiles cleanly
 - **Next**: Security layer ready for integration with file operations and command execution capabilities
+
+### 2026-03-06T07:50:00Z - MCP Request/Response Handling Complete
+
+- **Status**: ✅ Complete
+- **Files Created**:
+  - `apps/mcp-server/src/handlers/registry.ts` - Capability registry with lazy initialization
+  - `apps/mcp-server/src/handlers/call-tool.ts` - Request handler with error conversion
+- **Files Modified**:
+  - `apps/mcp-server/src/index.ts` - Integrated handleCallTool in /mcp/call_tool endpoint
+  - `apps/codegen-agent/src/capabilities/index.ts` - Added CommandExecution export
+  - `packages/core/src/config/config.ts` - Made API key validation optional
+  - `packages/core/src/index.ts` - Added utils export
+  - `packages/core/src/utils/index.ts` - Fixed ES module import (.js extension)
+  - `apps/mcp-server/package.json` - Added @ai-agents/codegen-agent dependency
+- **Registry Features**:
+  - Maps all 11 tool names to capability methods
+  - Lazy initialization (capabilities created on first tool call)
+  - Prevents early config validation errors
+  - Singleton pattern for consistent capability state
+- **Handler Features**:
+  - Async request processing
+  - Structured logging with request ID tracking
+  - Error handling via AgentError.toMCP()
+  - Input validation (tool name, params)
+  - MCP response formatting
+- **Tool Execution**:
+  - ✅ read_file - Successfully reads workspace files
+  - ✅ create_file - Successfully creates files with directories
+  - ✅ execute_command - Successfully executes whitelisted commands (git, npm, node, bun, tsc)
+- **Architecture Decisions**:
+  - Registry uses lazy initialization to avoid config validation at module load time
+  - loadConfig() now accepts { requireApiKey: false } option for MCP server
+  - MCP server doesn't need LLM API keys (only workspace path, port, etc.)
+  - Error conversion via toMCP() ensures safe client serialization
+  - All errors logged with request ID for tracing
+- **Testing**:
+  - Manual testing via curl confirms all tools work correctly
+  - Server starts successfully without API keys
+  - Tools execute through MCP and return properly formatted results
+- **Key Learnings**:
+  - ES modules require .js extensions in all relative imports (even barrel exports)
+  - Lazy initialization is essential when config validation is strict
+  - MCP server needs different config requirements than agent runtime
+  - Registry pattern cleanly separates tool routing from business logic
