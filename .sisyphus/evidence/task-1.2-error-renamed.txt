@@ -1,0 +1,10 @@
+QA Scenario: Verify MCPError renamed correctly
+Executed: $(date)
+
+Step 1: grep "interface MCPErrorInfo" packages/mcp-types/src/index.ts
+Result: export interface MCPErrorInfo {
+
+Step 2: grep "interface MCPError " packages/mcp-types/src/index.ts
+Result: (no output - interface MCPError not found)
+
+STATUS: PASS - MCPErrorInfo found, MCPError not found

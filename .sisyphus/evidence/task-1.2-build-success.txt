@@ -1,0 +1,4 @@
+
+> @ai-agents/mcp-types@0.0.1 build /Users/llq/Documents/origin/ai-agents/packages/mcp-types
+> tsc
+

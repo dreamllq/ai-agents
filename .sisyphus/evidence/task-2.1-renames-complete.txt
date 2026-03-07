@@ -1,0 +1,54 @@
+=== All BaseAgent references in test file ===
+2:import { createBaseAgent, type BaseAgentConfig } from '../src/agents/base-agent';
+5:describe('createBaseAgent', () => {
+18:      const config = { model: 'claude-sonnet-4-20250514' } as BaseAgentConfig;
+19:      expect(() => createBaseAgent(config)).toThrow(AgentError);
+20:      expect(() => createBaseAgent(config)).toThrow('Provider is required in agent config');
+24:      const config = { provider: 'anthropic' } as BaseAgentConfig;
+25:      expect(() => createBaseAgent(config)).toThrow(AgentError);
+26:      expect(() => createBaseAgent(config)).toThrow('Model is required in agent config');
+34:      expect(() => createBaseAgent(config)).toThrow(AgentError);
+35:      expect(() => createBaseAgent(config)).toThrow('Unsupported provider: unsupported');
+43:      const config: BaseAgentConfig = {
+48:      const agent = createBaseAgent(config);
+54:      const config: BaseAgentConfig = {
+60:      const agent = createBaseAgent(config);
+67:      const config: BaseAgentConfig = {
+72:      expect(() => createBaseAgent(config)).toThrow(AgentError);
+73:      expect(() => createBaseAgent(config)).toThrow('ANTHROPIC_API_KEY is required');
+79:      const config: BaseAgentConfig = {
+86:      const agent = createBaseAgent(config);
+95:      const config: BaseAgentConfig = {
+100:      const agent = createBaseAgent(config);
+106:      const config: BaseAgentConfig = {
+112:      const agent = createBaseAgent(config);
+119:      const config: BaseAgentConfig = {
+124:      expect(() => createBaseAgent(config)).toThrow(AgentError);
+125:      expect(() => createBaseAgent(config)).toThrow('OPENAI_API_KEY is required');
+135:      const config: BaseAgentConfig = {
+140:      const agent = createBaseAgent(config);
+145:      const config: BaseAgentConfig = {
+151:      const agent = createBaseAgent(config);
+156:      const config: BaseAgentConfig = {
+162:      const agent = createBaseAgent(config);
+167:      const config: BaseAgentConfig = {
+173:      const agent = createBaseAgent(config);
+178:      const config: BaseAgentConfig = {
+183:      const agent = createBaseAgent(config);
+188:      const config: BaseAgentConfig = {
+193:      const agent = createBaseAgent(config);
+202:      const config: BaseAgentConfig = {
+207:      const agent = createBaseAgent(config);
+218:      const config: BaseAgentConfig = {
+223:      const agent = createBaseAgent(config);
+234:      const config: BaseAgentConfig = {
+239:      const agent = createBaseAgent(config);
+248:      const config = {} as BaseAgentConfig;
+251:        createBaseAgent(config);
+263:      } as unknown as BaseAgentConfig;
+265:      expect(() => createBaseAgent(config)).toThrow(AgentError);
+270:    test('should return typed BaseAgent', () => {
+273:      const config: BaseAgentConfig = {
+278:      const agent = createBaseAgent(config);
+
+Total replacements: 51

@@ -1,0 +1,6 @@
+=== Imports that need updating in implementation ===
+
+File: packages/core/src/agents/base-agent.ts
+  - Rename: CodegenAgent → BaseAgent
+  - Rename: CodegenAgentConfig → BaseAgentConfig
+  - Rename: createCodegenAgent → createBaseAgent

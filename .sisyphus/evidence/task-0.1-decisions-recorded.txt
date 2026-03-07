@@ -1,0 +1,62 @@
+# Task 0.1: User Decisions Documentation
+
+**Date**: 2026-03-07
+**Session**: ses_33db9fb35ffeSrxPOjKemRgzzQ
+
+## Critical Decisions Confirmed
+
+### 1. MCPError Naming Conflict Resolution
+**Decision**: Rename MCPError interface to MCPErrorInfo
+**Rationale**: Avoid naming conflict with MCPError class in packages/core/src/errors/index.ts
+**Impact**: 
+- Interface in packages/core/src/index.ts will be renamed
+- All references to MCPError interface updated to MCPErrorInfo
+- MCPError class remains unchanged in core
+
+### 2. mcpPort/mcpHost Configuration Placement
+**Decision**: Move to mcp-types package
+**Rationale**: These are protocol-specific configurations, not general agent configs
+**Impact**:
+- Remove from AgentConfig interface in packages/core/src/config/config.ts
+- Add to new MCPConfig interface in packages/mcp-types
+- Update all consumers to import from mcp-types
+
+### 3. New Package Scope
+**Decision**: Minimal scope - only MCP protocol types
+**Rationale**: Keep the package focused and avoid scope creep
+**Contents**:
+- MCPRequest interface
+- MCPResponse interface
+- MCPErrorInfo interface (renamed from MCPError)
+- MCPConfig interface (mcpPort/mcpHost)
+
+### 4. BaseAgent Naming
+**Decision**: Rename CodegenAgent to BaseAgent
+**Rationale**: Domain-agnostic naming suitable for a generic shared package
+**Impact**:
+- CodegenAgent → BaseAgent
+- CodegenAgentConfig → BaseAgentConfig
+- createCodegenAgent → createBaseAgent
+
+## Implementation Strategy
+
+- **Approach**: Aggressive one-time replacement
+- **Testing**: TDD - update tests before implementation
+- **Backward Compatibility**: Temporary aliases during transition
+- **Risk Tolerance**: High - direct replacement with test coverage
+
+## Verification Commands
+
+```bash
+# Verify decisions documented
+grep "MCPError 命名冲突" .sisyphus/drafts/core-package-refactor.md 2>/dev/null || echo "Draft deleted, decisions in this file"
+grep "mcpPort/mcpHost" .sisyphus/evidence/task-0.1-decisions-recorded.txt
+
+# Expected: Both patterns found
+```
+
+## Status
+
+✅ All 4 critical decisions documented and confirmed
+✅ Decisions align with Metis recommendations
+✅ Ready to proceed to Wave 1

@@ -1,8 +1,8 @@
 {
-  "active_plan": "/Users/llq/Documents/origin/ai-agents/.sisyphus/plans/agent-template.md",
-  "started_at": "2026-03-06T06:13:26.661Z",
-  "session_ids": ["ses_33e534384ffeMlvYhbxZtmO4Ds"],
-  "plan_name": "agent-template",
+  "active_plan": "/Users/llq/Documents/origin/ai-agents/.sisyphus/plans/core-naming-refactor.md",
+  "started_at": "2026-03-07T00:40:47.269Z",
+  "session_ids": ["ses_33db9fb35ffeSrxPOjKemRgzzQ"],
+  "plan_name": "core-naming-refactor",
   "agent": "atlas",
   "worktree_path": "/Users/llq/Documents/origin/ai-agents"
 }

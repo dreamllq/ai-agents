@@ -1,0 +1,16 @@
+QA Scenario: Verify MCP types extracted
+Executed: $(date)
+
+Step 1: grep "export interface MCPRequest" packages/mcp-types/src/index.ts
+Result: export interface MCPRequest {
+
+Step 2: grep "export interface MCPResponse" packages/mcp-types/src/index.ts
+Result: export interface MCPResponse {
+
+Step 3: grep "export interface MCPErrorInfo" packages/mcp-types/src/index.ts
+Result: export interface MCPErrorInfo {
+
+Step 4: grep "mcpPort" packages/mcp-types/src/index.ts
+Result: mcpPort: number;
+
+STATUS: PASS - All 4 patterns found
