@@ -42,27 +42,35 @@ export function loadAgentConfig(): FullAgentConfig {
   const profile = process.env.AGENT_PROFILE || 'production';
 
   if (!PROFILE_DEFAULTS[profile]) {
-    throw new Error(`Invalid AGENT_PROFILE: ${profile}. Must be one of: ${Object.keys(PROFILE_DEFAULTS).join(', ')}`);
-  }
-
-  if (isNaN(baseConfig.mcpPort) || baseConfig.mcpPort < 1 || baseConfig.mcpPort > 65535) {
-    throw new Error(`Invalid MCP_PORT: ${baseConfig.mcpPort}. Must be between 1 and 65535`);
+    throw new Error(
+      `Invalid AGENT_PROFILE: ${profile}. Must be one of: ${Object.keys(PROFILE_DEFAULTS).join(', ')}`
+    );
   }
 
   const profileDefaults = PROFILE_DEFAULTS[profile];
 
   const agentConfig: AgentSpecificConfig = {
     model: process.env.AGENT_MODEL || profileDefaults.model || 'claude-sonnet-4-5-20250929',
-    systemPrompt: process.env.AGENT_SYSTEM_PROMPT || profileDefaults.systemPrompt || 'You are a code generation agent...',
-    tools: process.env.AGENT_TOOLS ? process.env.AGENT_TOOLS.split(',') : (profileDefaults.tools || []),
+    systemPrompt:
+      process.env.AGENT_SYSTEM_PROMPT ||
+      profileDefaults.systemPrompt ||
+      'You are a code generation agent...',
+    tools: process.env.AGENT_TOOLS
+      ? process.env.AGENT_TOOLS.split(',')
+      : profileDefaults.tools || [],
     memory: {
-      enabled: process.env.AGENT_MEMORY_ENABLED !== 'false' && (profileDefaults.memory?.enabled ?? true),
-      maxTokens: parseInt(process.env.AGENT_MEMORY_MAX_TOKENS || '', 10) || (profileDefaults.memory?.maxTokens ?? 100000),
+      enabled:
+        process.env.AGENT_MEMORY_ENABLED !== 'false' && (profileDefaults.memory?.enabled ?? true),
+      maxTokens:
+        parseInt(process.env.AGENT_MEMORY_MAX_TOKENS || '', 10) ||
+        (profileDefaults.memory?.maxTokens ?? 100000),
     },
   };
 
   if (agentConfig.memory.maxTokens < 1000 || agentConfig.memory.maxTokens > 1000000) {
-    throw new Error(`Invalid AGENT_MEMORY_MAX_TOKENS: ${agentConfig.memory.maxTokens}. Must be between 1000 and 1000000`);
+    throw new Error(
+      `Invalid AGENT_MEMORY_MAX_TOKENS: ${agentConfig.memory.maxTokens}. Must be between 1000 and 1000000`
+    );
   }
 
   return {
@@ -74,7 +82,9 @@ export function loadAgentConfig(): FullAgentConfig {
 export function getWorkspacePath(config: FullAgentConfig): string {
   const workspacePath = config.workspacePath;
 
-  const absolutePath = isAbsolute(workspacePath) ? workspacePath : resolve(process.cwd(), workspacePath);
+  const absolutePath = isAbsolute(workspacePath)
+    ? workspacePath
+    : resolve(process.cwd(), workspacePath);
 
   if (!existsSync(absolutePath)) {
     throw new Error(`Workspace path does not exist: ${absolutePath}`);

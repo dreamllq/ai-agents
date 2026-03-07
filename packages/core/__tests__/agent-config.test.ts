@@ -1,5 +1,10 @@
 import { describe, test, expect, beforeEach, afterEach } from 'bun:test';
-import { loadAgentConfig, getWorkspacePath, getCommandWhitelist, FullAgentConfig } from '../src/config/agent-config.js';
+import {
+  loadAgentConfig,
+  getWorkspacePath,
+  getCommandWhitelist,
+  FullAgentConfig,
+} from '../src/config/agent-config.js';
 
 describe('Agent Configuration Loader', () => {
   const originalEnv = { ...process.env };
@@ -22,7 +27,6 @@ describe('Agent Configuration Loader', () => {
     test('config loads with defaults', () => {
       process.env.ANTHROPIC_API_KEY = 'test-key';
       process.env.WORKSPACE_PATH = '/tmp';
-      process.env.MCP_PORT = '3000';
 
       const config = loadAgentConfig();
 
@@ -38,14 +42,9 @@ describe('Agent Configuration Loader', () => {
       delete process.env.ANTHROPIC_API_KEY;
       delete process.env.OPENAI_API_KEY;
 
-      expect(() => loadAgentConfig()).toThrow('ANTHROPIC_API_KEY is required when LLM_PROVIDER=anthropic');
-    });
-
-    test('invalid config fails with clear error', () => {
-      process.env.ANTHROPIC_API_KEY = 'test-key';
-      process.env.MCP_PORT = 'invalid';
-
-      expect(() => loadAgentConfig()).toThrow('Invalid MCP_PORT');
+      expect(() => loadAgentConfig()).toThrow(
+        'ANTHROPIC_API_KEY is required when LLM_PROVIDER=anthropic'
+      );
     });
 
     test('config profiles work - development', () => {
@@ -55,7 +54,9 @@ describe('Agent Configuration Loader', () => {
 
       const config = loadAgentConfig();
 
-      expect(config.agent.systemPrompt).toBe('You are a code generation agent in development mode...');
+      expect(config.agent.systemPrompt).toBe(
+        'You are a code generation agent in development mode...'
+      );
       expect(config.agent.memory.maxTokens).toBe(50000);
     });
 
@@ -93,20 +94,6 @@ describe('Agent Configuration Loader', () => {
       expect(config.agent.memory.maxTokens).toBe(200000);
     });
 
-    test('port validation - too low', () => {
-      process.env.ANTHROPIC_API_KEY = 'test-key';
-      process.env.MCP_PORT = '0';
-
-      expect(() => loadAgentConfig()).toThrow('Invalid MCP_PORT');
-    });
-
-    test('port validation - too high', () => {
-      process.env.ANTHROPIC_API_KEY = 'test-key';
-      process.env.MCP_PORT = '70000';
-
-      expect(() => loadAgentConfig()).toThrow('Invalid MCP_PORT');
-    });
-
     test('memory maxTokens validation - too low', () => {
       process.env.ANTHROPIC_API_KEY = 'test-key';
       process.env.AGENT_MEMORY_MAX_TOKENS = '500';
@@ -130,8 +117,6 @@ describe('Agent Configuration Loader', () => {
         llmProvider: 'anthropic',
         anthropicApiKey: 'test-key',
         workspacePath: '/nonexistent/path',
-        mcpPort: 3000,
-        mcpHost: 'localhost',
         logLevel: 'info',
         commandWhitelist: ['git'],
         agent: {
@@ -150,8 +135,6 @@ describe('Agent Configuration Loader', () => {
         llmProvider: 'anthropic',
         anthropicApiKey: 'test-key',
         workspacePath: '/tmp',
-        mcpPort: 3000,
-        mcpHost: 'localhost',
         logLevel: 'info',
         commandWhitelist: ['git'],
         agent: {
@@ -171,8 +154,6 @@ describe('Agent Configuration Loader', () => {
         llmProvider: 'anthropic',
         anthropicApiKey: 'test-key',
         workspacePath: '.',
-        mcpPort: 3000,
-        mcpHost: 'localhost',
         logLevel: 'info',
         commandWhitelist: ['git'],
         agent: {
@@ -194,8 +175,6 @@ describe('Agent Configuration Loader', () => {
         llmProvider: 'anthropic',
         anthropicApiKey: 'test-key',
         workspacePath: '/tmp',
-        mcpPort: 3000,
-        mcpHost: 'localhost',
         logLevel: 'info',
         commandWhitelist: ['git', 'npm', 'node'],
         agent: {

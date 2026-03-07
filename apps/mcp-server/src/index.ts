@@ -15,8 +15,8 @@ function validateMCPRequest(req: Request, res: Response, next: NextFunction): vo
     res.status(400).json({
       error: {
         code: 'INVALID_REQUEST',
-        message: 'Request body must be a JSON object'
-      }
+        message: 'Request body must be a JSON object',
+      },
     } as MCPResponse);
     return;
   }
@@ -30,17 +30,17 @@ app.get('/health', (req: Request, res: Response) => {
 app.post('/mcp/list_tools', validateMCPRequest, (req: Request, res: Response) => {
   const response: MCPResponse = {
     result: {
-      tools
-    }
+      tools,
+    },
   };
-  
+
   res.json(response);
 });
 
 app.post('/mcp/call_tool', validateMCPRequest, async (req: Request, res: Response) => {
   const mcpRequest = req.body as MCPRequest;
   const response = await handleCallTool(mcpRequest);
-  
+
   if (response.error) {
     res.status(400).json(response);
   } else {
@@ -51,27 +51,33 @@ app.post('/mcp/call_tool', validateMCPRequest, async (req: Request, res: Respons
 // Error handling middleware
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
   console.error('Unhandled error:', err);
-  
+
   if (err.type === 'entity.parse.failed') {
     const error: MCPError = {
       code: 'INVALID_JSON',
-      message: 'Invalid JSON in request body'
+      message: 'Invalid JSON in request body',
     };
     res.status(400).json({ error } as MCPResponse);
     return;
   }
-  
+
   const error: MCPError = {
     code: 'INTERNAL_ERROR',
-    message: 'An internal server error occurred'
+    message: 'An internal server error occurred',
   };
-  
+
   res.status(500).json({ error } as MCPResponse);
 });
 
-const server: Server = app.listen(config.mcpPort, config.mcpHost, () => {
-  console.log(`MCP Server listening on http://${config.mcpHost}:${config.mcpPort}`);
-});
+const server: Server = app.listen(
+  parseInt(process.env.MCP_PORT || '3000', 10),
+  process.env.MCP_HOST || 'localhost',
+  () => {
+    console.log(
+      `MCP Server listening on http://${process.env.MCP_HOST || 'localhost'}:${process.env.MCP_PORT || '3000'}`
+    );
+  }
+);
 
 // Graceful shutdown handlers for clean termination
 process.on('SIGTERM', () => {

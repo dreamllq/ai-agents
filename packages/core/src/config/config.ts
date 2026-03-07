@@ -3,8 +3,6 @@ export interface AgentConfig {
   anthropicApiKey?: string;
   openaiApiKey?: string;
   workspacePath: string;
-  mcpPort: number;
-  mcpHost: string;
   logLevel: 'debug' | 'info' | 'warn' | 'error';
   commandWhitelist: string[];
 }
@@ -28,8 +26,6 @@ export function loadConfig(options?: { requireApiKey?: boolean }): AgentConfig {
     anthropicApiKey: process.env.ANTHROPIC_API_KEY,
     openaiApiKey: process.env.OPENAI_API_KEY,
     workspacePath: process.env.WORKSPACE_PATH || './workspace',
-    mcpPort: parseInt(process.env.MCP_PORT || '3000', 10),
-    mcpHost: process.env.MCP_HOST || 'localhost',
     logLevel: (process.env.LOG_LEVEL as any) || 'info',
     commandWhitelist: (process.env.COMMAND_WHITELIST || 'git,npm,node,bun,tsc').split(','),
   };
